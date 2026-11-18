@@ -166,6 +166,22 @@ class SchemaBuilder
         $this->pdo->exec("DROP TABLE IF EXISTS `{$table}`");
     }
 
+    public function insert(string $table, array $rows): void
+    {
+        foreach ($rows as $row) {
+            $columns = array_keys($row);
+
+            $sql = sprintf(
+                "INSERT INTO `%s` (%s) VALUES (%s)",
+                $table,
+                implode(', ', array_map(fn($column) => "`{$column}`", $columns)),
+                implode(', ', array_fill(0, count($columns), '?'))
+            );
+
+            $this->pdo->prepare($sql)->execute(array_values($row));
+        }
+    }
+
     protected function compileForeignKey(string $table, string $column, array $fk): string
     {
         foreach (['table', 'column'] as $required) {
