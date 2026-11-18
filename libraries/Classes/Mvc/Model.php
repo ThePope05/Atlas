@@ -30,4 +30,9 @@ abstract class Model
 
         $this->db = new QueryBuilder($pdo);
     }
+
+    protected function OnlyFillable(array $data): array
+    {
+        return array_intersect_key($data, array_flip($this->fillable));
+    }
 }
