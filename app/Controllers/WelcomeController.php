@@ -3,7 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\WelcomeModel;
-use Framework\Classes\Mvc\Controller;
+use Libraries\Classes\Mvc\Controller;
 
 class WelcomeController extends Controller
 {

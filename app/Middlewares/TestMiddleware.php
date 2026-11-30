@@ -2,7 +2,7 @@
 
 namespace App\Middlewares;
 
-use Framework\Classes\Routing\Middleware;
+use Libraries\Classes\Routing\Middleware;
 
 class TestMiddleware extends Middleware
 {

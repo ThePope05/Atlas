@@ -23,7 +23,7 @@ Atlas/
 │   ├── config.php           # Actual config (gitignored, copy from example)
 │   ├── modules.json         # Module enable/disable configuration
 │   └── php.ini              # PHP runtime settings
-├── Framework/
+├── libraries/
 │   ├── Classes/
 │   │   ├── Database/        # QueryBuilder, SchemaBuilder, SchemaEngine
 │   │   ├── FileCompiler/    # CompileEngine, FluxCompileEngine, ViewEngine, ComponentEngine
@@ -61,7 +61,7 @@ Atlas/
 Routes are registered via static helpers on `Route`:
 
 ```php
-use Framework\Classes\Routing\Route;
+use Libraries\Classes\Routing\Route;
 use App\Controllers\WelcomeController;
 
 Route::Get("/welcome", [WelcomeController::class, "WelcomePage"], [AuthMiddleware::class]);
@@ -82,7 +82,7 @@ True will give the user access to the route.
 ```php
 namespace App\Middlewares;
 
-use Framework\Classes\Routing\Middleware;
+use Libraries\Classes\Routing\Middleware;
 
 class AuthMiddleware extends Middleware
 {
@@ -113,7 +113,7 @@ Extend the abstract `Controller` class:
 ```php
 namespace App\Controllers;
 
-use Framework\Classes\Mvc\Controller;
+use Libraries\Classes\Mvc\Controller;
 
 class WelcomeController extends Controller
 {
@@ -136,7 +136,7 @@ Extend the abstract `Model` class:
 ```php
 namespace App\Models;
 
-use Framework\Classes\Mvc\Model;
+use Libraries\Classes\Mvc\Model;
 
 class WelcomeModel extends Model { }
 ```

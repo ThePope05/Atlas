@@ -2,8 +2,8 @@
 include __DIR__ . '/../vendor/autoload.php';
 include __DIR__ . '/../config/config.php';
 
-use Framework\Classes\ModuleLoader\ModuleEngine;
-use Framework\Classes\Routing\Router;
+use Libraries\Classes\ModuleLoader\ModuleEngine;
+use Libraries\Classes\Routing\Router;
 
 $router = new Router();
 $moduleLoader = new ModuleEngine();
