@@ -40,9 +40,6 @@ class Router
         }
 
         foreach ($this->routes as $route) {
-            if ($route->Action != $action)
-                continue;
-
             $routeUri = strtolower($route->Uri);
             $lowerUri = strtolower($uri);
 
@@ -50,19 +47,18 @@ class Router
             $isMatch = $lowerUri === $routeUri
                 || str_starts_with($lowerUri, $routeUri . '/');
 
-            if (!$isMatch)
-                continue;
+            if ($isMatch && $route->Action == $action) {
+                $extra = trim(substr($uri, strlen($route->Uri)), '/');
+                $params = $extra !== '' ? explode('/', $extra) : [];
 
-            $extra = trim(substr($uri, strlen($route->Uri)), '/');
-            $params = $extra !== '' ? explode('/', $extra) : [];
+                if (!$route->RunMiddlewares())
+                    break;
 
-            if (!$route->RunMiddlewares())
-                break;
-
-            $class = new $route->Class();
-            http_response_code(200);
-            call_user_func_array([$class, $route->Method], $params);
-            return;
+                $class = new $route->Class();
+                http_response_code(200);
+                call_user_func_array([$class, $route->Method], $params);
+                return;
+            }
         }
 
         http_response_code(404);

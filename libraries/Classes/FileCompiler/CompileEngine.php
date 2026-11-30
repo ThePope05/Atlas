@@ -3,7 +3,6 @@
 namespace Libraries\Classes\FileCompiler;
 
 use Exception;
-use Libraries\Utility\DirectoryUtility;
 
 class CompileEngine
 {
@@ -11,23 +10,25 @@ class CompileEngine
 
     // abstract 
 
-    public function TryGetFile(string $source_filename)
+    public function TryGetFile(string $filename)
     {
-        DirectoryUtility::CreateDirectoryIfNotExists($this->cachePath);
 
-        $source_file_path = $this->getReadPath($source_filename);
-        $extension = pathinfo($source_filename, PATHINFO_EXTENSION);
+        if (!is_dir($this->cachePath))
+            mkdir($this->cachePath, 0777, true);
 
-        $compiled_file_path = $this->cachePath . md5($source_filename) . '.' . $extension;
+        $fullFilePath = $this->getReadPath($filename);
+        $extension = pathinfo($filename, PATHINFO_EXTENSION);
 
-        if ($this->shouldFileCompile($compiled_file_path, $source_file_path)) {
-            $this->compile($source_file_path, $compiled_file_path);
+        $compiled = $this->cachePath . md5($filename) . '.' . $extension;
+
+        if (!file_exists($compiled) || filemtime($fullFilePath) > filemtime($compiled)) {
+            $this->compile($fullFilePath, $compiled);
         }
 
         try {
-            include $compiled_file_path;
+            include $compiled;
         } catch (\Throwable $e) {
-            throw new Exception("Error returning file [$view]", 0, $e); // TODO: Check where $view comes from
+            throw new Exception("Error rendering view [$view]", 0, $e);
         }
     }
 
@@ -36,15 +37,10 @@ class CompileEngine
         return __DIR__ . "/../../../" . $filename;
     }
 
-    protected function compile(string $source_file_path, string $compiled_file_path)
+    protected function compile(string $source, string $compiled)
     {
-        $contents = file_get_contents($source_file_path);
+        $contents = file_get_contents($source);
 
-        file_put_contents($compiled_file_path, $contents);
-    }
-
-    protected function shouldFileCompile(string $compiled_file_path, string $source_file_path): bool
-    {
-        return !file_exists($compiled_file_path) || filemtime($source_file_path) > filemtime($compiled_file_path);
+        file_put_contents($compiled, $contents);
     }
 }

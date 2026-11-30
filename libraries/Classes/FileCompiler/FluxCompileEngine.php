@@ -3,19 +3,22 @@
 namespace Libraries\Classes\FileCompiler;
 
 use Exception;
-use Libraries\Utility\DirectoryUtility;
 
 class FluxCompileEngine extends CompileEngine
 {
     public function TryGetFile(string $filename, array $data = [])
     {
-        DirectoryUtility::CreateDirectoryIfNotExists($this->cachePath);
+        if (!is_dir(__DIR__ . "/../../../public/cache"))
+            mkdir(__DIR__ . "/../../../public/cache");
+
+        if (!is_dir(__DIR__ . "/../../../public/cache/compiled"))
+            mkdir(__DIR__ . "/../../../public/cache/compiled");
 
         $source = $this->getReadPath($filename);
 
         $compiled = $this->cachePath . md5($source) . '.php';
 
-        if ($this->shouldFileCompile($compiled, $source)) {
+        if (!file_exists($compiled) || filemtime($source) > filemtime($compiled)) {
             $this->compile($source, $compiled);
         }
 
