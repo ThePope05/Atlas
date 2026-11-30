@@ -1,6 +1,6 @@
 <?php
 
-use Libraries\Classes\Routing\Route;
+use Framework\Classes\Routing\Route;
 use App\Controllers\WelcomeController;
 use App\Middlewares\TestMiddleware;
 

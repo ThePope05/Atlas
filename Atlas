@@ -2,10 +2,10 @@
 
 include __DIR__ . '/vendor/autoload.php';
 
-use Libraries\Classes\Database\SchemaBuilder;
-use Libraries\Classes\Database\SchemaEngine;
-use Libraries\Classes\ModuleLoader\ModuleEngine;
-use Libraries\Classes\Routing\Router;
+use Framework\Classes\Database\SchemaBuilder;
+use Framework\Classes\Database\SchemaEngine;
+use Framework\Classes\ModuleLoader\ModuleEngine;
+use Framework\Classes\Routing\Router;
 
 define("TS_Reset", "\033[0m");
 
@@ -57,7 +57,7 @@ function handleCreate(array $argv): void
         exitScript();
     }
 
-    $templatePath      = __DIR__ . "/libraries/Classes/Templates/";
+    $templatePath      = __DIR__ . "/Framework/Classes/Templates/";
     $writePathPrefix   = __DIR__ . "/app/";
     $viewWritePathPrefix = __DIR__ . "/public/";
     $namespaceName     = "App";
@@ -131,7 +131,7 @@ function handleCreate(array $argv): void
         }
 
         mkdir(__DIR__ . "/modules/$moduleName");
-        scanCopyDir(__DIR__ . "/modules/$moduleName", __DIR__ . "/libraries/Classes/Templates/ModuleTemplate", $moduleName);
+        scanCopyDir(__DIR__ . "/modules/$moduleName", __DIR__ . "/Framework/Classes/Templates/ModuleTemplate", $moduleName);
 
         $moduleJsonPath   = __DIR__ . "/config/modules.json";
         $existingModules  = [];
