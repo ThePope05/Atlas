@@ -6,7 +6,7 @@ include __DIR__ . '/libraries/Constants/GlobalFunctions.php';
 
 $url = $_SERVER['REQUEST_URI'];
 $path = parse_url($url, PHP_URL_PATH);
-$file = __DIR__ . $path;
+$file = $path;
 $extension = pathinfo($url, PATHINFO_EXTENSION);
 
 // disable this if your php settings have automatic session start on
@@ -15,12 +15,12 @@ session_start();
 if (isset($_SERVER['HTTP_REFERER']) && isset($extension)) {
     set_header($extension);
 
-    $file_path = '/public';
-    $file_path .= ($file[0] == '/') ? '/' : '';
+    $file_path = getcwd() . '/public';
+    $file_path .= ($file[0] == '/') ? '' : '/';
     $file_path .= $file;
 
-    if (is_file('/public' . $file)) {
-        readfile('/public' . $file);
+    if (is_file($file_path)) {
+        readfile($file_path);
         exit();
     }
 
