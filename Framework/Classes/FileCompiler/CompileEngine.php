@@ -27,7 +27,7 @@ class CompileEngine
         try {
             include $compiled_file_path;
         } catch (\Throwable $e) {
-            throw new Exception("Error returning file [$view]", 0, $e); // TODO: Check where $view comes from
+            throw new Exception("Error returning file [$source_filename]", 0, $e);
         }
     }
 
