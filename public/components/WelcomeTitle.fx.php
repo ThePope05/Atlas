@@ -2,6 +2,8 @@
 <div class="perspective-box">
     <div class="shadow">
     </div>
+    <div class="atlas">
+    </div>
     <div class="box">
         <div class="circle">
         </div>

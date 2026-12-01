@@ -38,16 +38,28 @@ body {
 		width: 300px;
 		height: 100px;
 		perspective: 1200px;
+		position: relative; // anchor .shadow / .atlas to the globe, not the viewport
 
 		.shadow {
 			position: absolute;
-			top: 50%;
+			top: 100%;
 			width: 300px;
 			height: 300px;
 			border-radius: 50%;
 			background-color: #c7ddeb15 !important;
 			animation: shadow-bounce 10s forwards infinite ease-in-out;
 			filter: blur(2rem);
+		}
+		.atlas {
+			position: absolute;
+			top: 43px;
+			left: 10px;
+			width: 270px;
+			height: 360px; // image is 3:4 (1086x1448)
+			scale: 0.4;
+			background: url("../images/atlas.png") center / contain no-repeat;
+			filter: drop-shadow(0 0 0.02rem #7ebcdf55);
+			pointer-events: none;
 		}
 	}
 	.box {
