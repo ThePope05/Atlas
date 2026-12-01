@@ -15,9 +15,8 @@ class FluxCompileEngine extends CompileEngine
 
         $compiled = $this->cachePath . md5($source) . '.php';
 
-        if ($this->shouldFileCompile($compiled, $source)) {
+        if ($this->shouldFileCompile($compiled, $source))
             $this->compile($source, $compiled);
-        }
 
         try {
             $this->render($compiled, $data);

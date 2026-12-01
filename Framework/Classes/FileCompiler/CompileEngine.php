@@ -7,7 +7,7 @@ use Framework\Utility\DirectoryUtility;
 
 class CompileEngine
 {
-    protected string $cachePath = __DIR__ . "/../../../public/cache/compiled/";
+    protected string $cachePath = "public/cache/compiled/";
 
     // abstract 
 
@@ -33,7 +33,7 @@ class CompileEngine
 
     protected function getReadPath($filename): string
     {
-        return __DIR__ . "/../../../" . $filename;
+        return PATH_ROOT . $filename;
     }
 
     protected function compile(string $source_file_path, string $compiled_file_path)

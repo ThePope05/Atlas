@@ -25,3 +25,4 @@ define('DB_PASS', $_ENV['DB_PASS'] ?? '');
 define('DB_NAME', $_ENV['DB_NAME'] ?? 'atlas_test_db');
 define('URLROOT', $_ENV['URLROOT'] ?? 'http://localhost:');
 define('PORT', $_ENV['PORT'] ?? '8000');
+define('PATH_ROOT', __DIR__ . "/../");

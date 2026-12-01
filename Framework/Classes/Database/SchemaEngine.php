@@ -9,7 +9,7 @@ use Schema;
 
 class SchemaEngine
 {
-    protected string $path = __DIR__ . "/../../../app/db/.schemas.json";
+    protected string $path = PATH_ROOT . "app/db/.schemas.json";
 
     public function RunUp(SchemaBuilder $schemaBuilder): void
     {
@@ -24,18 +24,6 @@ class SchemaEngine
             $this->markAsRun($file);
         }
     }
-
-    // public function RunSchema(SchemaBuilder $schemaBuilder, string $file): void
-    // {
-    //     $schema = require __DIR__ . "/../../../app/db/$file" . "_*.php";
-
-    //     if (!method_exists($schema, 'up'))
-    //         throw new RuntimeException("Schema {$file} has no up()");
-
-    //     $schema->up($schemaBuilder);
-
-    //     $this->markAsRun($file);
-    // }
 
     public function ClearRunSchemas(): void
     {

@@ -11,6 +11,6 @@ class ModuleComponentEngine extends ModuleFluxCompileEngine
         if ($this->ModuleName == "" || $this->ModuleName == null)
             throw new Exception("Module name not set");
 
-        return __DIR__ . "/../../../modules/" . $this->ModuleName . "/components/" . $filename . ".fx.php";
+        return PATH_ROOT . "modules/" . $this->ModuleName . "/components/" . $filename . ".fx.php";
     }
 }

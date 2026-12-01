@@ -6,10 +6,10 @@ class ModuleEngine
 {
     public function LoadModules()
     {
-        if (!is_file(__DIR__ . '/../../../config/modules.json'))
+        if (!is_file(PATH_ROOT . 'config/modules.json'))
             return;
 
-        $config = json_decode(file_get_contents(__DIR__ . '/../../../config/modules.json'), true);
+        $config = json_decode(file_get_contents(PATH_ROOT . 'config/modules.json'), true);
         $modules = null;
 
         foreach ($config as $data) {
@@ -17,7 +17,7 @@ class ModuleEngine
             $name = $data["name"];
 
             $modulePath = "modules/$name";
-            $moduleMeta = json_decode(file_get_contents(__DIR__ . "/../../../$modulePath/module.json"), true);
+            $moduleMeta = json_decode(file_get_contents(PATH_ROOT . "$modulePath/module.json"), true);
 
             $class = "\\Modules\\$name\\" . $moduleMeta['main'];
 
