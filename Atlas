@@ -1,6 +1,7 @@
 <?php
 
 include __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/config/config.php';
 
 use Framework\Classes\Database\SchemaBuilder;
 use Framework\Classes\Database\SchemaEngine;
@@ -242,8 +243,6 @@ function handleCacheClear(): void
 
 function handleDb(array $argv): void
 {
-    require_once './config/config.php';
-
     $pdo = new PDO('mysql:host=' . DB_HOST, DB_USER, DB_PASS);
 
     if (str_ends_with(strtoupper($argv[1]), ":REFRESH")) {
@@ -302,8 +301,6 @@ function handleDb(array $argv): void
 
 function handleDev(): void
 {
-    include_once 'config/config.php';
-
     removeAllTerminalStyles();
 
     // config/php.ini resolves extension_dir from this, so the ini stays portable
