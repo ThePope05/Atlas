@@ -18,7 +18,7 @@ class CompileEngine
         $source_file_path = $this->getReadPath($source_filename);
         $extension = pathinfo($source_filename, PATHINFO_EXTENSION);
 
-        $compiled_file_path = $this->cachePath . md5($source_filename) . '.' . $extension;
+        $compiled_file_path = $this->cachePath . md5($source_file_path) . '.' . $extension;
 
         if ($this->shouldFileCompile($compiled_file_path, $source_file_path)) {
             $this->compile($source_file_path, $compiled_file_path);

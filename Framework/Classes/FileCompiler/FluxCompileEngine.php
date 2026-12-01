@@ -7,21 +7,21 @@ use Framework\Utility\DirectoryUtility;
 
 class FluxCompileEngine extends CompileEngine
 {
-    public function TryGetFile(string $filename, array $data = [])
+    public function TryGetFile(string $source_filename, array $data = [])
     {
         DirectoryUtility::CreateDirectoryIfNotExists($this->cachePath);
 
-        $source = $this->getReadPath($filename);
+        $source_file_path = $this->getReadPath($source_filename);
 
-        $compiled = $this->cachePath . md5($source) . '.php';
+        $compiled_file_path = $this->cachePath . md5($source_file_path) . '.php';
 
-        if ($this->shouldFileCompile($compiled, $source))
-            $this->compile($source, $compiled);
+        if ($this->shouldFileCompile($compiled_file_path, $source_file_path))
+            $this->compile($source_file_path, $compiled_file_path);
 
         try {
-            $this->render($compiled, $data);
+            $this->render($compiled_file_path, $data);
         } catch (\Throwable $e) {
-            throw new Exception("Error rendering view [$filename]", 0, $e);
+            throw new Exception("Error rendering view [$source_filename]", 0, $e);
         }
     }
 
@@ -31,9 +31,9 @@ class FluxCompileEngine extends CompileEngine
         include $__file;
     }
 
-    protected function compile(string $source, string $compiled)
+    protected function compile(string $source_file_path, string $compiled_file_path)
     {
-        $contents = file_get_contents($source);
+        $contents = file_get_contents($source_file_path);
 
         $contents = preg_replace_callback(
             '/{{\s*(.+?)\s*}}/',
@@ -122,6 +122,6 @@ class FluxCompileEngine extends CompileEngine
             $contents
         );
 
-        file_put_contents($compiled, $contents);
+        file_put_contents($compiled_file_path, $contents);
     }
 }
