@@ -19,11 +19,8 @@ abstract class Model
         try {
             $pdo = new PDO($conn, DB_USER, DB_PASS);
 
-            if ($pdo) {
-                // echo "Connected to the database";
-            } else {
+            if (!$pdo)
                 echo "Internal server error";
-            }
         } catch (PDOException $e) {
             echo $e->getMessage();
         }
