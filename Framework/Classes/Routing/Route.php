@@ -33,10 +33,11 @@ class Route
         foreach ($this->Middlewares as $middleware_class) {
             $instance = new $middleware_class();
 
-            if (!$instance->Handle()) {
-                $instance->OnDeny();
-                return false;
-            }
+            if ($instance->Handle())
+                continue;
+
+            $instance->OnDeny();
+            return false;
         }
 
         return true;
