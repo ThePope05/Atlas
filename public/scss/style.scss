@@ -221,6 +221,34 @@ body {
 	}
 }
 
+// Bottom-right link, styled like the globe's glowing lines
+.doc-link {
+	position: fixed;
+	right: 2rem;
+	bottom: 2rem;
+	padding: 0.5rem 1.25rem;
+	font-size: 1rem;
+	letter-spacing: 0.05em;
+	color: #dde9f0;
+	text-decoration: none;
+	border: #c7ddeb 2px solid;
+	border-radius: 999px;
+	background-color: #33363a;
+	text-shadow: #7ebcdf 0px 0px 1rem;
+	transition:
+		box-shadow 0.2s ease,
+		background-color 0.2s ease;
+
+	&:hover,
+	&:focus-visible {
+		background-color: #3f4449;
+		box-shadow:
+			#7ebcdf55 0px 0px 1.5rem,
+			#c7ddeb33 0px 0px 0.5rem;
+		outline: none;
+	}
+}
+
 .error-msg {
 	color: #f0dddd;
 	font-size: 1rem;

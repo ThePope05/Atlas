@@ -14,6 +14,7 @@
 
 <body>
     @component('WelcomeTitle')
+    <a class="doc-link" href="https://github.com/ThePope05/Atlas/blob/master/doc/ATLAS.md" target="_blank" rel="noopener noreferrer">Documentation</a>
 </body>
 
 </html>
