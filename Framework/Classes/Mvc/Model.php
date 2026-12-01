@@ -22,7 +22,9 @@ abstract class Model
             if (!$pdo)
                 echo "Internal server error";
         } catch (PDOException $e) {
-            echo $e->getMessage();
+            error_log($e->getMessage());
+            http_response_code(500);
+            exit();
         }
 
         $this->db = new QueryBuilder($pdo);
