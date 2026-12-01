@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Libraries\Classes\Mvc\Model;
+use Framework\Classes\Mvc\Model;
 
 class WelcomeModel extends Model
 {

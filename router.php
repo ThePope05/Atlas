@@ -2,7 +2,7 @@
 ob_start();
 
 include __DIR__ . '/vendor/autoload.php';
-include __DIR__ . '/libraries/Constants/GlobalFunctions.php';
+include __DIR__ . '/Framework/Constants/GlobalFunctions.php';
 
 $url = $_SERVER['REQUEST_URI'];
 $path = parse_url($url, PHP_URL_PATH);

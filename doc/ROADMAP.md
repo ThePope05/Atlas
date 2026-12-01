@@ -9,7 +9,7 @@ A phased plan to take Atlas from v0.5 to a production-ready framework.
 These are prerequisites for everything else. Without them, nothing built on top is trustworthy.
 
 ### 1.1 CSRF Protection
-**Files:** new `libraries/Classes/Security/CsrfGuard.php`, edit `FluxCompileEngine.php`, edit `router.php`
+**Files:** new `Framework/Classes/Security/CsrfGuard.php`, edit `FluxCompileEngine.php`, edit `router.php`
 
 - Generate a per-session CSRF token (`bin2hex(random_bytes(32))`) and store it in `$_SESSION['_csrf_token']`.
 - Add a `@csrf` Flux directive that compiles to a hidden input: `<input type="hidden" name="_token" value="<?= $_SESSION['_csrf_token'] ?>">`.
@@ -17,7 +17,7 @@ These are prerequisites for everything else. Without them, nothing built on top 
 - Provide a `csrf_token()` global helper for use outside templates (AJAX headers, etc.).
 
 ### 1.2 Global Exception Handler
-**Files:** new `libraries/Classes/ErrorHandler.php`, edit `router.php`, edit `Model.php`
+**Files:** new `Framework/Classes/ErrorHandler.php`, edit `router.php`, edit `Model.php`
 
 - Register a global exception handler via `set_exception_handler()` in `router.php`.
 - In development (`APP_ENV=local`): render a detailed error page with stack trace, file, line, and request context.
@@ -25,7 +25,7 @@ These are prerequisites for everything else. Without them, nothing built on top 
 - Fix `Model.php` constructor: replace `echo` with `throw new RuntimeException(...)`. Remove the bare catch that swallows the PDOException.
 
 ### 1.3 Request & Response Objects
-**Files:** new `libraries/Classes/Http/Request.php`, new `libraries/Classes/Http/Response.php`, edit `Router.php`, edit `Controller.php`
+**Files:** new `Framework/Classes/Http/Request.php`, new `Framework/Classes/Http/Response.php`, edit `Router.php`, edit `Controller.php`
 
 **Request class:**
 - Wraps `$_GET`, `$_POST`, `$_FILES`, `$_SERVER`, `$_COOKIE`.
@@ -44,7 +44,7 @@ These are prerequisites for everything else. Without them, nothing built on top 
 Build the infrastructure that all future features (auth, validation, API) depend on.
 
 ### 2.1 Middleware Pipeline
-**Files:** new `libraries/Classes/Http/Middleware.php`, new `libraries/Classes/Http/MiddlewareStack.php`, edit `Router.php`, edit `Route.php`
+**Files:** new `Framework/Classes/Http/Middleware.php`, new `Framework/Classes/Http/MiddlewareStack.php`, edit `Router.php`, edit `Route.php`
 
 - Define a `Middleware` interface: `public function handle(Request $request, Closure $next): Response`.
 - `MiddlewareStack` executes middleware in order, passing the request through each one.
@@ -96,7 +96,7 @@ Build the infrastructure that all future features (auth, validation, API) depend
 ## Phase 3: Validation & Input Handling
 
 ### 3.1 Validation Layer
-**Files:** new `libraries/Classes/Validation/Validator.php`, new `libraries/Classes/Validation/ValidationException.php`
+**Files:** new `Framework/Classes/Validation/Validator.php`, new `Framework/Classes/Validation/ValidationException.php`
 
 - Rule syntax: `['field' => 'required|string|max:255|email']`.
 - Built-in rules: `required`, `string`, `int`, `email`, `min:{n}`, `max:{n}`, `in:{a},{b},{c}`, `unique:{table},{column}`, `confirmed`, `nullable`, `date`, `url`, `boolean`, `array`.
@@ -106,7 +106,7 @@ Build the infrastructure that all future features (auth, validation, API) depend
 - Error messages are customizable per rule and per field.
 
 ### 3.2 Form Request Validation
-**Files:** new `libraries/Classes/Http/FormRequest.php`
+**Files:** new `Framework/Classes/Http/FormRequest.php`
 
 - Abstract class that controllers can type-hint to auto-validate before the method runs:
   ```php
@@ -140,7 +140,7 @@ public function destroy(int $id): int                          // DELETE WHERE i
 - Chain support: `$this->model->where('active', 1)->get()`.
 
 ### 4.2 Relationships
-**Files:** new `libraries/Classes/Database/Relations/HasMany.php`, `BelongsTo.php`, `HasOne.php`, edit `Model.php`
+**Files:** new `Framework/Classes/Database/Relations/HasMany.php`, `BelongsTo.php`, `HasOne.php`, edit `Model.php`
 
 - `hasMany(string $related, string $foreignKey, string $localKey = 'id')` — e.g. User has many Posts.
 - `belongsTo(string $related, string $foreignKey, string $ownerKey = 'id')` — e.g. Post belongs to User.
@@ -148,7 +148,7 @@ public function destroy(int $id): int                          // DELETE WHERE i
 - Returns query builder scoped to the relationship, executed lazily.
 
 ### 4.3 Pagination
-**Files:** new `libraries/Classes/Database/Paginator.php`, edit `QueryBuilder.php`
+**Files:** new `Framework/Classes/Database/Paginator.php`, edit `QueryBuilder.php`
 
 - `$this->db->table('posts')->paginate(int $perPage = 15): Paginator`.
 - `Paginator` holds: `items`, `currentPage`, `lastPage`, `total`, `perPage`.
@@ -167,7 +167,7 @@ public function destroy(int $id): int                          // DELETE WHERE i
 - `sum(string $column)`, `avg(string $column)`, `min(string $column)`, `max(string $column)` — aggregate helpers.
 
 ### 4.5 Database Seeders
-**Files:** new `libraries/Classes/Database/Seeder.php`, edit `Atlas` CLI
+**Files:** new `Framework/Classes/Database/Seeder.php`, edit `Atlas` CLI
 
 - Seeders live in `app/db/seeders/` (and `modules/*/db/seeders/`).
 - Each seeder has a `run(QueryBuilder $db)` method.
@@ -209,7 +209,7 @@ Add support for:
 ## Phase 6: Authentication System
 
 ### 6.1 Session-Based Authentication
-**Files:** new `libraries/Classes/Auth/Auth.php`, new `libraries/Classes/Auth/AuthMiddleware.php`, new `libraries/Classes/Auth/GuestMiddleware.php`
+**Files:** new `Framework/Classes/Auth/Auth.php`, new `Framework/Classes/Auth/AuthMiddleware.php`, new `Framework/Classes/Auth/GuestMiddleware.php`
 
 **Auth class (static helper):**
 - `Auth::attempt(array $credentials): bool` — checks email/password against users table, starts session.
@@ -281,7 +281,7 @@ Add support for:
 ## Phase 9: Logging & Session Management
 
 ### 9.1 Logger
-**Files:** new `libraries/Classes/Logging/Logger.php`
+**Files:** new `Framework/Classes/Logging/Logger.php`
 
 - PSR-3 inspired interface: `info()`, `warning()`, `error()`, `debug()`.
 - Writes to `storage/logs/atlas.log` with timestamps.
@@ -289,7 +289,7 @@ Add support for:
 - Accessible via a `Log` static helper or through the container.
 
 ### 9.2 Session Manager
-**Files:** new `libraries/Classes/Session/Session.php`
+**Files:** new `Framework/Classes/Session/Session.php`
 
 - Wraps `$_SESSION` with a clean API: `Session::get('key')`, `Session::set('key', 'value')`, `Session::forget('key')`, `Session::has('key')`.
 - Flash messages: `Session::flash('success', 'Saved!')` — available on next request only, then auto-cleared.
@@ -328,25 +328,25 @@ Phases 3, 4, and 5 are largely independent and can be worked on in parallel. Pha
 ## Files That Will Be Created
 
 ```
-libraries/Classes/Security/CsrfGuard.php
-libraries/Classes/ErrorHandler.php
-libraries/Classes/Http/Request.php
-libraries/Classes/Http/Response.php
-libraries/Classes/Http/Middleware.php
-libraries/Classes/Http/MiddlewareStack.php
-libraries/Classes/Http/FormRequest.php
-libraries/Classes/Validation/Validator.php
-libraries/Classes/Validation/ValidationException.php
-libraries/Classes/Database/Relations/HasMany.php
-libraries/Classes/Database/Relations/BelongsTo.php
-libraries/Classes/Database/Relations/HasOne.php
-libraries/Classes/Database/Paginator.php
-libraries/Classes/Database/Seeder.php
-libraries/Classes/Auth/Auth.php
-libraries/Classes/Auth/AuthMiddleware.php
-libraries/Classes/Auth/GuestMiddleware.php
-libraries/Classes/Logging/Logger.php
-libraries/Classes/Session/Session.php
+Framework/Classes/Security/CsrfGuard.php
+Framework/Classes/ErrorHandler.php
+Framework/Classes/Http/Request.php
+Framework/Classes/Http/Response.php
+Framework/Classes/Http/Middleware.php
+Framework/Classes/Http/MiddlewareStack.php
+Framework/Classes/Http/FormRequest.php
+Framework/Classes/Validation/Validator.php
+Framework/Classes/Validation/ValidationException.php
+Framework/Classes/Database/Relations/HasMany.php
+Framework/Classes/Database/Relations/BelongsTo.php
+Framework/Classes/Database/Relations/HasOne.php
+Framework/Classes/Database/Paginator.php
+Framework/Classes/Database/Seeder.php
+Framework/Classes/Auth/Auth.php
+Framework/Classes/Auth/AuthMiddleware.php
+Framework/Classes/Auth/GuestMiddleware.php
+Framework/Classes/Logging/Logger.php
+Framework/Classes/Session/Session.php
 tests/TestCase.php
 phpunit.xml
 ```
@@ -356,13 +356,13 @@ phpunit.xml
 ```
 router.php                                  (CSRF, error handler, method spoofing)
 app/index.php                               (global middleware registration)
-libraries/Classes/Mvc/Controller.php        (Request/Response integration)
-libraries/Classes/Mvc/Model.php             (active record methods, error handling)
-libraries/Classes/Routing/Router.php        (middleware, named params, method dispatch)
-libraries/Classes/Routing/Route.php         (groups, middleware, param syntax)
-libraries/Constants/RouteActions.php        (PUT, PATCH, DELETE, OPTIONS)
-libraries/Classes/FileCompiler/FluxCompileEngine.php  (new directives, layouts)
-libraries/Classes/Database/QueryBuilder.php (orWhere, whereIn, transactions, aggregates)
+Framework/Classes/Mvc/Controller.php        (Request/Response integration)
+Framework/Classes/Mvc/Model.php             (active record methods, error handling)
+Framework/Classes/Routing/Router.php        (middleware, named params, method dispatch)
+Framework/Classes/Routing/Route.php         (groups, middleware, param syntax)
+Framework/Constants/RouteActions.php        (PUT, PATCH, DELETE, OPTIONS)
+Framework/Classes/FileCompiler/FluxCompileEngine.php  (new directives, layouts)
+Framework/Classes/Database/QueryBuilder.php (orWhere, whereIn, transactions, aggregates)
 Atlas                                       (new CLI commands)
 composer.json                               (PHPUnit dev dependency)
 ```
