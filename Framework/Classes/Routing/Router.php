@@ -57,7 +57,7 @@ class Router
             $params = $extra !== '' ? explode('/', $extra) : [];
 
             if (!$route->RunMiddlewares())
-                break;
+                return;
 
             $class = new $route->Class();
             http_response_code(200);

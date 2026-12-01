@@ -19,5 +19,6 @@ abstract class ViewBase
         }
 
         header("Location: $url");
+        exit();
     }
 }
