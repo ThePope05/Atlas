@@ -38,6 +38,7 @@ $command = strtoupper($argv[1]);
 match (true) {
     $command === 'CREATE'                    => handleCreate($argv),
     $command === 'CACHE:CLEAR'               => handleCacheClear(),
+    $command === 'DB:SQL'                    => handleDbSql($argv),
     str_starts_with($command, 'DB')          => handleDb($argv),
     $command === 'DEV'                       => handleDev(),
     $command === 'ROUTES:LIST'               => handleRoutesList(),
@@ -299,6 +300,63 @@ function handleDb(array $argv): void
     exitScript();
 }
 
+/**
+ * Log the SQL a schema would generate, without touching the database.
+ * Usage: php Atlas db:sql [schema] [-down]
+ */
+function handleDbSql(array $argv): void
+{
+    $schemaName = $argv[2] ?? null;
+
+    if ($schemaName === null || str_starts_with($schemaName, '-')) {
+        writeTerminalLine('yellow', "Usage: db:sql [schema] [-down]");
+        exitScript();
+    }
+
+    $direction    = in_array('-down', $argv) ? 'down' : 'up';
+    $schemaEngine = new SchemaEngine();
+    $matches      = $schemaEngine->FindSchemas($schemaName);
+
+    if (count($matches) === 0) {
+        writeTerminalLine('red', "No schema found matching \"$schemaName\"");
+        exitScript();
+    }
+
+    if (count($matches) > 1) {
+        writeTerminalLine('yellow', "Multiple schemas match \"$schemaName\", be more specific:");
+        foreach ($matches as $match) {
+            echo "  - " . basename($match, '.php') . "\n";
+        }
+        exitScript();
+    }
+
+    $file          = $matches[0];
+    $schemaBuilder = new SchemaBuilder(null, true);
+
+    try {
+        $schemaEngine->RunSchema($file, $schemaBuilder, $direction);
+    } catch (Throwable $e) {
+        writeTerminalLine('red', "Failed to generate SQL: " . $e->getMessage());
+        exitScript();
+    }
+
+    writeTerminalLine('cyan', "-- " . basename($file) . " ($direction)");
+
+    $statements = $schemaBuilder->getLog();
+    if (count($statements) === 0) {
+        writeTerminalLine('yellow', "-- Schema generated no SQL statements");
+        exitScript();
+    }
+
+    echo "\n";
+    foreach ($statements as $sql) {
+        // Every statement ends with exactly one semicolon so the output can be pasted into a client
+        echo rtrim($sql, "; \n") . ";\n\n";
+    }
+
+    exitScript();
+}
+
 function handleDev(): void
 {
     removeAllTerminalStyles();
@@ -326,6 +384,7 @@ function handleHelp(): void
     writeTerminalLine('yellow', "Available commands:");
     writeTerminalLine('yellow', " - create [name] -m -c -v -comp -mod -mid -a -d");
     writeTerminalLine('yellow', " - db");
+    writeTerminalLine('yellow', " - db:sql [schema] -down");
     writeTerminalLine('yellow', " - dev");
     writeTerminalLine('yellow', " - routes:list");
     writeTerminalLine('yellow', " - cache:clear");
