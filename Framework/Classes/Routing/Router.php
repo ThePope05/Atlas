@@ -3,6 +3,7 @@
 namespace Framework\Classes\Routing;
 
 use Framework\Constants\RouteActions;
+use Framework\Utility\CsrfUtility;
 
 class Router
 {
@@ -58,6 +59,26 @@ class Router
 
             if (!$route->RunMiddlewares())
                 return;
+
+            if ($action == RouteActions::Post) {
+                $token = $_POST["csrf_token"] ?? "";
+                $csrf = new CsrfUtility();
+                $valid = $csrf->CheckTokenIsValidCsrf($token);
+
+
+                if (!$valid) {
+                    http_response_code(404);
+                    $viewEngine = new \Framework\Classes\FileCompiler\ViewEngine();
+                    $viewEngine->TryGetFile(
+                        "ErrorPage",
+                        [
+                            "msg" => "Your token expired!",
+                            "code" => "403"
+                        ]
+                    );
+                    return;
+                }
+            }
 
             $class = new $route->Class();
             http_response_code(200);

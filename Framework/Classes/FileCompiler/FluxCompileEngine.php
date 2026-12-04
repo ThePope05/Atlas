@@ -122,6 +122,16 @@ class FluxCompileEngine extends CompileEngine
             $contents
         );
 
+
+        $contents = preg_replace(
+            '/@csrf/',
+            '
+            <?php $csrf = new Framework\Utility\CsrfUtility(); ?>
+            <input type="hidden" name="csrf_token" value="<?= $csrf->CreateCsrfToken() ?>">
+            ',
+            $contents
+        );
+
         file_put_contents($compiled_file_path, $contents);
     }
 }
