@@ -124,7 +124,7 @@ class FluxCompileEngine extends CompileEngine
 
 
         $contents = preg_replace(
-            '/@csrf/',
+            '/(?<![\w@])@csrf(?!\w)/',
             '
             <?php $csrf = new Framework\Utility\CsrfUtility(); ?>
             <input type="hidden" name="csrf_token" value="<?= $csrf->CreateCsrfToken() ?>">
