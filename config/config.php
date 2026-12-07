@@ -23,6 +23,7 @@ define('DB_HOST', $_ENV['DB_HOST'] ?? '127.0.0.1');
 define('DB_USER', $_ENV['DB_USER'] ?? 'root');
 define('DB_PASS', $_ENV['DB_PASS'] ?? '');
 define('DB_NAME', $_ENV['DB_NAME'] ?? 'atlas_test_db');
+define('APP_NAME', $_ENV['APP_NAME'] ?? 'atlas_framework');
 define('URLROOT', $_ENV['URLROOT'] ?? 'http://localhost:');
 define('PORT', $_ENV['PORT'] ?? '8000');
 define('PATH_ROOT', __DIR__ . "/../");

@@ -60,7 +60,7 @@ class Router
             if (!$route->RunMiddlewares())
                 return;
 
-            if ($action == RouteActions::Post && isset($_POST["csrf_token"])) {
+            if ($action == RouteActions::Post) {
                 $token = $_POST["csrf_token"];
                 $csrf = new CsrfUtility();
                 $valid = $csrf->CheckTokenIsValidCsrf($token);
@@ -77,8 +77,6 @@ class Router
                     );
                     return;
                 }
-
-                $csrf->DeleteToken($token);
             }
 
             $class = new $route->Class();

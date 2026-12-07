@@ -8,21 +8,14 @@ use PDOException;
 
 class CsrfUtility
 {
-    private PDO $pdo;
-
-    public function __construct()
-    {
-        return;
-    }
-
     public function CheckTokenIsValidCsrf(string $token): bool
     {
         if ($token == null)
             return false;
 
-        $session_token = $_SESSION["TEST_SESSION"];
+        $session_token = $_SESSION[APP_NAME . "_CSRF_TOKEN"] ?? null;
 
-        return isset($session_token) && $session_token == $token;
+        return hash_equals($session_token, $token);
     }
 
     public function DeleteToken(string $token): void
@@ -30,7 +23,7 @@ class CsrfUtility
         if ($token == null)
             return;
 
-        unset($_SESSION["TEST_SESSION"]);
+        unset($_SESSION[APP_NAME . "_CSRF_TOKEN"]);
     }
 
     public function CreateCsrfToken(): string
@@ -38,8 +31,6 @@ class CsrfUtility
         $bytes = random_bytes(32);
         $token = bin2hex($bytes);
 
-        $_SESSION["TEST_SESSION"] = $token;
-
-        return $token;
+        return $_SESSION[APP_NAME . "_CSRF_TOKEN"] ??= $token;
     }
 }
