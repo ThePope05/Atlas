@@ -22,7 +22,7 @@ class CsrfUtility
 
         $session_token = $_SESSION["TEST_SESSION"];
 
-        return isset($session_token) && md5($session_token) == $token;
+        return isset($session_token) && $session_token == $token;
     }
 
     public function DeleteToken(string $token): void
@@ -40,6 +40,6 @@ class CsrfUtility
 
         $_SESSION["TEST_SESSION"] = $token;
 
-        return md5($token);
+        return $token;
     }
 }
