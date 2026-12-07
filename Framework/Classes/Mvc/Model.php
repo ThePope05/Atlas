@@ -3,6 +3,7 @@
 namespace Framework\Classes\Mvc;
 
 use Framework\Classes\Database\QueryBuilder;
+use Framework\Utility\DatabaseUtility;
 use PDO;
 use PDOException;
 
@@ -14,15 +15,7 @@ abstract class Model
 
     public function __construct()
     {
-        $conn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=UTF8';
-
-        try {
-            $pdo = new PDO($conn, DB_USER, DB_PASS);
-        } catch (PDOException $e) {
-            error_log($e->getMessage());
-            http_response_code(500);
-            exit();
-        }
+        $pdo = DatabaseUtility::EnsureDatabaseConnection();
 
         $this->db = new QueryBuilder($pdo);
     }

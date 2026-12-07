@@ -3,6 +3,7 @@
 namespace Framework\Classes\Routing;
 
 use Framework\Constants\RouteActions;
+use Framework\Utility\CsrfUtility;
 
 class Router
 {
@@ -58,6 +59,27 @@ class Router
 
             if (!$route->RunMiddlewares())
                 return;
+
+            if ($action == RouteActions::Post && isset($_POST["csrf_token"])) {
+                $token = $_POST["csrf_token"];
+                $csrf = new CsrfUtility();
+                $valid = $csrf->CheckTokenIsValidCsrf($token);
+
+                if (!$valid) {
+                    http_response_code(403);
+                    $viewEngine = new \Framework\Classes\FileCompiler\ViewEngine();
+                    $viewEngine->TryGetFile(
+                        "ErrorPage",
+                        [
+                            "msg" => "Invalid token found.",
+                            "code" => "403"
+                        ]
+                    );
+                    return;
+                }
+
+                $csrf->DeleteToken($token);
+            }
 
             $class = new $route->Class();
             http_response_code(200);
