@@ -60,24 +60,25 @@ class Router
             if (!$route->RunMiddlewares())
                 return;
 
-            if ($action == RouteActions::Post) {
+            if ($action == RouteActions::Post && isset($_POST["csrf_token"])) {
                 $token = $_POST["csrf_token"] ?? "";
                 $csrf = new CsrfUtility();
                 $valid = $csrf->CheckTokenIsValidCsrf($token);
 
-
                 if (!$valid) {
-                    http_response_code(404);
+                    http_response_code(403);
                     $viewEngine = new \Framework\Classes\FileCompiler\ViewEngine();
                     $viewEngine->TryGetFile(
                         "ErrorPage",
                         [
-                            "msg" => "Your token expired!",
+                            "msg" => "Invalid token found.",
                             "code" => "403"
                         ]
                     );
                     return;
                 }
+
+                $csrf->DeleteToken($token);
             }
 
             $class = new $route->Class();
