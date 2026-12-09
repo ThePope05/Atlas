@@ -1,12 +1,13 @@
 <?php
 
 include __DIR__ . '/vendor/autoload.php';
-require_once __DIR__ . '/config/config.php';
+require_once __DIR__ . '/Config/config.php';
 
 use Framework\Classes\Database\SchemaBuilder;
 use Framework\Classes\Database\SchemaEngine;
 use Framework\Classes\ModuleLoader\ModuleEngine;
 use Framework\Classes\Routing\Router;
+use Framework\Utility\DirectoryUtility;
 
 define("TS_Reset", "\033[0m");
 
@@ -60,8 +61,8 @@ function handleCreate(array $argv): void
     }
 
     $templatePath      = __DIR__ . "/Framework/Classes/Templates/";
-    $writePathPrefix   = __DIR__ . "/app/";
-    $viewWritePathPrefix = __DIR__ . "/public/";
+    $writePathPrefix   = __DIR__ . "/App/";
+    $viewWritePathPrefix = __DIR__ . "/Public/";
     $namespaceName     = "App";
 
     $moduleArg      = findArgFollowsRegex("/-mod=.*/", $argv);
@@ -70,10 +71,10 @@ function handleCreate(array $argv): void
         $moduleSaveName = explode("=", $moduleArg)[1];
 
     if ($moduleSaveName !== "") {
-        if (is_dir(__DIR__ . "/modules/$moduleSaveName/")) {
+        if (is_dir(__DIR__ . "/Modules/$moduleSaveName/")) {
             $namespaceName       = "Modules\\$moduleSaveName";
-            $writePathPrefix     = __DIR__ . "/modules/$moduleSaveName/";
-            $viewWritePathPrefix = __DIR__ . "/modules/$moduleSaveName/";
+            $writePathPrefix     = __DIR__ . "/Modules/$moduleSaveName/";
+            $viewWritePathPrefix = __DIR__ . "/Modules/$moduleSaveName/";
         } else {
             writeTerminalLine('yellow', "No module found...");
             exitScript();
@@ -127,15 +128,15 @@ function handleCreate(array $argv): void
     }
 
     if (in_array("-mod", $argv)) {
-        if (is_dir(__DIR__ . "/modules/$moduleName")) {
+        if (is_dir(__DIR__ . "/Modules/$moduleName")) {
             writeTerminalLine('red', "Module with this name already exists..");
             exitScript();
         }
 
-        mkdir(__DIR__ . "/modules/$moduleName");
-        scanCopyDir(__DIR__ . "/modules/$moduleName", __DIR__ . "/Framework/Classes/Templates/ModuleTemplate", $moduleName);
+        mkdir(__DIR__ . "/Modules/$moduleName");
+        scanCopyDir(__DIR__ . "/Modules/$moduleName", __DIR__ . "/Framework/Classes/Templates/ModuleTemplate", $moduleName);
 
-        $moduleJsonPath   = __DIR__ . "/config/modules.json";
+        $moduleJsonPath   = __DIR__ . "/Config/modules.json";
         $existingModules  = [];
         if (file_exists($moduleJsonPath)) {
             $existingModules = json_decode(file_get_contents($moduleJsonPath), true);
@@ -180,15 +181,16 @@ function handleCreate(array $argv): void
             $pathParts = explode("/", $viewName);
             $viewName  = $pathParts[count($pathParts) - 1];
             $pathParts = array_splice($pathParts, 0, count($pathParts) - 1);
-            $path      = join("/", $pathParts);
+            $path      = DirectoryUtility::ToPascalPath(join("/", $pathParts));
 
-            mkdir($viewWritePathPrefix . "views/" . $path, 0777, true);
+            if (!is_dir($viewWritePathPrefix . "Views/" . $path))
+                mkdir($viewWritePathPrefix . "Views/" . $path, 0777, true);
         }
 
         $viewContent = str_replace("VIEW_NAME", $viewName, $viewContent);
 
         file_put_contents(
-            $viewWritePathPrefix . "views/" . $path . (($path !== "") ? "/" : "") . $viewName . ".fx.php",
+            $viewWritePathPrefix . "Views/" . $path . (($path !== "") ? "/" : "") . $viewName . ".fx.php",
             $viewContent
         ) or die("Unable to open file!");
 
@@ -203,16 +205,16 @@ function handleCreate(array $argv): void
             $pathParts     = explode("/", $componentName);
             $componentName = $pathParts[count($pathParts) - 1];
             $pathParts     = array_splice($pathParts, 0, count($pathParts) - 1);
-            $path          = strtolower(join("/", $pathParts));
+            $path          = DirectoryUtility::ToPascalPath(join("/", $pathParts));
 
-            if (!is_dir($viewWritePathPrefix . "components/" . $path))
-                mkdir($viewWritePathPrefix . "components/" . $path, 0777, true);
+            if (!is_dir($viewWritePathPrefix . "Components/" . $path))
+                mkdir($viewWritePathPrefix . "Components/" . $path, 0777, true);
         }
 
         $componentContent = str_replace("COMPONENT_NAME", $componentName, $componentContent);
 
         file_put_contents(
-            $viewWritePathPrefix . "components/" . $path . (($path !== "") ? "/" : "") . $componentName . ".fx.php",
+            $viewWritePathPrefix . "Components/" . $path . (($path !== "") ? "/" : "") . $componentName . ".fx.php",
             $componentContent
         ) or die("Unable to create file!");
 
@@ -220,13 +222,13 @@ function handleCreate(array $argv): void
     }
 
     if (in_array("-d", $argv) || in_array("-a", $argv)) {
-        if (!is_dir($writePathPrefix . "db"))
-            mkdir($writePathPrefix . "db");
+        if (!is_dir($writePathPrefix . "Db"))
+            mkdir($writePathPrefix . "Db");
 
         $dbContent = file_get_contents($templatePath . "SchemaTemplate.php");
         $dbContent = str_replace("TABLE_NAME", $dbName, $dbContent);
 
-        file_put_contents($writePathPrefix . "db/" . getNewSchemaName($dbName), $dbContent)
+        file_put_contents($writePathPrefix . "Db/" . getNewSchemaName($dbName), $dbContent)
             or die("Unable to open file!");
 
         writeTerminalLine('green', "Created new database file...");
@@ -237,7 +239,7 @@ function handleCreate(array $argv): void
 
 function handleCacheClear(): void
 {
-    foreach (glob('./public/cache/compiled/*') as $file) {
+    foreach (glob('./Public/Cache/Compiled/*') as $file) {
         unlink($file);
     }
 }
@@ -252,7 +254,7 @@ function handleDb(array $argv): void
 
         if ($proceed === 'y' || $proceed === '') {
             // Wipe uploaded files, the rows pointing at them are about to go
-            $uploadDir = __DIR__ . '/public/uploads/';
+            $uploadDir = __DIR__ . '/Public/Uploads/';
             foreach (glob($uploadDir . '*') as $file) {
                 if (is_file($file))
                     unlink($file);
@@ -361,12 +363,12 @@ function handleDev(): void
 {
     removeAllTerminalStyles();
 
-    // config/php.ini resolves extension_dir from this, so the ini stays portable
+    // Config/php.ini resolves extension_dir from this, so the ini stays portable
     $phpExtDir = PHP_BINARY ? dirname(PHP_BINARY) . DIRECTORY_SEPARATOR . 'ext' : 'ext';
     putenv('PHP_EXT_DIR=' . $phpExtDir);
 
     // -c must precede the router file, the built-in server ignores it otherwise
-    shell_exec(sprintf('php -S %s -c ./config/php.ini router.php', DB_HOST . ":" . PORT));
+    shell_exec(sprintf('php -S %s -c ./Config/php.ini router.php', DB_HOST . ":" . PORT));
 }
 
 function handleRoutesList(): void
@@ -419,8 +421,8 @@ function exitScript(): void
 function getNewSchemaName(string $schemaName): string
 {
     $allDbFiles = array_merge(
-        glob('./app/db/*.php'),
-        glob('./modules/*/db/*.php')
+        glob('./App/Db/*.php'),
+        glob('./Modules/*/Db/*.php')
     );
 
     $fileCount  = count($allDbFiles) + 1;

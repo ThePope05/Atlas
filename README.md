@@ -46,4 +46,4 @@ npm run dev
 
 <hr>
 
-## [Documentation](https://github.com/ThePope05/Atlas/blob/master/doc/ATLAS.md)
+## [Documentation](https://github.com/ThePope05/Atlas/blob/master/Doc/ATLAS.md)

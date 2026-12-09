@@ -53,7 +53,7 @@ Build the infrastructure that all future features (auth, validation, API) depend
   Route::Get("/admin", [AdminController::class, "index"], [AuthMiddleware::class]);
   Route::Post("/api/data", [ApiController::class, "store"], [AuthMiddleware::class, CsrfMiddleware::class]);
   ```
-- Global middleware (applied to all routes) is registered in `app/index.php`.
+- Global middleware (applied to all routes) is registered in `App/index.php`.
 - Move CSRF validation from `router.php` into a `CsrfMiddleware` class.
 - Move rate limiting from `router.php` into a `ThrottleMiddleware` class.
 
@@ -169,7 +169,7 @@ public function destroy(int $id): int                          // DELETE WHERE i
 ### 4.5 Database Seeders
 **Files:** new `Framework/Classes/Database/Seeder.php`, edit `Atlas` CLI
 
-- Seeders live in `app/db/seeders/` (and `modules/*/db/seeders/`).
+- Seeders live in `App/Db/Seeders/` (and `Modules/*/Db/Seeders/`).
 - Each seeder has a `run(QueryBuilder $db)` method.
 - CLI command: `php Atlas db:seed` runs all seeders, `php Atlas db:seed --class=UserSeeder` runs one.
 
@@ -355,7 +355,7 @@ phpunit.xml
 
 ```
 router.php                                  (CSRF, error handler, method spoofing)
-app/index.php                               (global middleware registration)
+App/index.php                               (global middleware registration)
 Framework/Classes/Mvc/Controller.php        (Request/Response integration)
 Framework/Classes/Mvc/Model.php             (active record methods, error handling)
 Framework/Classes/Routing/Router.php        (middleware, named params, method dispatch)

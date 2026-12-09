@@ -18,7 +18,7 @@ class ModuleFluxCompileEngine extends FluxCompileEngine
 
     private function isModuleOn(): bool
     {
-        $config = json_decode(file_get_contents(PATH_ROOT . 'config/modules.json'), true);
+        $config = json_decode(file_get_contents(PATH_ROOT . 'Config/modules.json'), true);
         $result = false;
 
         foreach ($config as $data) {

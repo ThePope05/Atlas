@@ -15,7 +15,7 @@ session_start();
 if (isset($_SERVER['HTTP_REFERER']) && isset($extension)) {
     set_header($extension);
 
-    $file_path = getcwd() . '/public';
+    $file_path = getcwd() . '/Public';
     $file_path .= ($file[0] == '/') ? '' : '/';
     $file_path .= $file;
 
@@ -53,7 +53,7 @@ if (isset($_SERVER['HTTP_REFERER']) && isset($extension)) {
     $_SESSION['remaining_tokens']--;
 }
 
-require __DIR__ . '/app/index.php';
+require __DIR__ . '/App/index.php';
 ob_end_flush();
 
 
