@@ -7,7 +7,7 @@ use Framework\Utility\DirectoryUtility;
 
 class CompileEngine
 {
-    protected string $cachePath = "public/cache/compiled/";
+    protected string $cachePath = "Public/Cache/Compiled/";
 
     // abstract 
 

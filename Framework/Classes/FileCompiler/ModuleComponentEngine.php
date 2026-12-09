@@ -3,6 +3,7 @@
 namespace Framework\Classes\FileCompiler;
 
 use Exception;
+use Framework\Utility\DirectoryUtility;
 
 class ModuleComponentEngine extends ModuleFluxCompileEngine
 {
@@ -11,6 +12,6 @@ class ModuleComponentEngine extends ModuleFluxCompileEngine
         if ($this->ModuleName == "" || $this->ModuleName == null)
             throw new Exception("Module name not set");
 
-        return PATH_ROOT . "modules/" . $this->ModuleName . "/components/" . $filename . ".fx.php";
+        return PATH_ROOT . "Modules/" . $this->ModuleName . "/Components/" . DirectoryUtility::ToPascalFilePath($filename) . ".fx.php";
     }
 }

@@ -12,13 +12,13 @@ Atlas is a modular PHP framework for backend web development. It provides an MVC
 
 ```
 Atlas/
-├── app/
+├── App/
 │   ├── Controllers/         # Application controllers
 │   ├── Middlewares/         # Routing protectors
-│   ├── db/                  # Application schemas
+│   ├── Db/                  # Application schemas
 │   ├── Models/              # Application models
 │   └── index.php            # App bootstrap (creates Router, loads modules, processes URI)
-├── config/
+├── Config/
 │   ├── example.config.php   # Config template (loads .env, defines DB_* constants)
 │   ├── config.php           # Actual config (gitignored, copy from example)
 │   ├── modules.json         # Module enable/disable configuration
@@ -32,12 +32,12 @@ Atlas/
 │   │   ├── Routing/         # Router, Route
 │   │   └── Templates/       # Code generation templates for CLI scaffolding
 │   └── Constants/           # RouteActions enum, GlobalFunctions, and other enums
-├── modules/                 # Self-contained application modules
-├── public/
-│   ├── cache/compiled/      # Compiled Flux templates (auto-generated)
-│   ├── css/                 # Stylesheets
-│   └── js/                  # JavaScript
-├── router.php               # Entry point: URL validation, rate limiting, then dispatches to app/
+├── Modules/                 # Self-contained application modules
+├── Public/
+│   ├── Cache/Compiled/      # Compiled Flux templates (auto-generated)
+│   ├── Css/                 # Stylesheets
+│   └── Js/                  # JavaScript
+├── router.php               # Entry point: URL validation, rate limiting, then dispatches to App/
 ├── routes.php               # Route definitions
 ├── composer.json             # PSR-4 autoloading
 ├── package.json              # Node dependencies (SCSS)
@@ -50,7 +50,7 @@ Atlas/
 1. **`router.php`** receives every request (PHP built-in server or web server rewrite).
 2. If the request has an `HTTP_REFERER`, it is treated as a static asset request — the file is served directly via `CompileEngine`.
 3. Otherwise, the URL is validated against a character whitelist and rate-limited via a session-based token bucket.
-4. **`app/index.php`** is loaded — it creates the `Router`, loads modules via `ModuleEngine`, includes `routes.php`, and calls `$router->ProcessUri()`.
+4. **`App/index.php`** is loaded — it creates the `Router`, loads modules via `ModuleEngine`, includes `routes.php`, and calls `$router->ProcessUri()`.
 5. The **Router** matches the URI against registered routes (exact match or segment-boundary prefix). On match, it calls all middleware classes, and if nothing returned false; it instantiates the controller and calls the method with any extra path segments as arguments.
 6. Controllers call `$this->view()` which compiles and renders Flux templates, or `$this->redirect()` for local redirects.
 
@@ -103,7 +103,7 @@ class AuthMiddleware extends Middleware
 
 **Available methods:**
 
-- `view(string $viewName, array $data = [])` — renders a Flux template from `app/views/`
+- `view(string $viewName, array $data = [])` — renders a Flux template from `Public/Views/`
 - `redirect(string $url)` — local redirect only (paths starting with `/`, blocks `//` and external URLs)
 
 ### Controllers
@@ -126,7 +126,7 @@ class WelcomeController extends Controller
 
 **Available methods:**
 
-- `view(string $viewName, array $data = [])` — renders a Flux template from `app/views/`
+- `view(string $viewName, array $data = [])` — renders a Flux template from `Public/Views/`
 - `redirect(string $url)` — local redirect only (paths starting with `/`, blocks `//` and external URLs)
 
 ### Models
@@ -222,7 +222,7 @@ $schema->drop('users');
 
 ### Flux Template Engine
 
-Custom template syntax compiled to PHP and cached in `public/cache/compiled/`:
+Custom template syntax compiled to PHP and cached in `Public/Cache/Compiled/`:
 
 ```html
 <!-- Variable output (auto-escaped with htmlspecialchars) -->
@@ -247,7 +247,7 @@ Custom template syntax compiled to PHP and cached in `public/cache/compiled/`:
 
 ### Module System
 
-Self-contained modules live in `modules/` and are configured via `config/modules.json`:
+Self-contained modules live in `Modules/` and are configured via `Config/modules.json`:
 
 ```json
 [
@@ -273,13 +273,13 @@ URLROOT=http://localhost:
 PORT=8000
 ```
 
-The config file (`config/config.php`, copied from `config/example.config.php`) loads `.env` automatically and falls back to defaults if variables are missing.
+The config file (`Config/config.php`, copied from `Config/example.config.php`) loads `.env` automatically and falls back to defaults if variables are missing.
 
-**Important:** `.env` and `config/config.php` are gitignored. Never commit credentials.
+**Important:** `.env` and `Config/config.php` are gitignored. Never commit credentials.
 
 ### PHP Settings
 
-`config/php.ini` sets:
+`Config/php.ini` sets:
 
 - `error_reporting = E_ALL`
 - `display_errors = Off` (errors logged, not shown to users)

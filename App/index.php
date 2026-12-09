@@ -1,6 +1,6 @@
 <?php
 include __DIR__ . '/../vendor/autoload.php';
-include __DIR__ . '/../config/config.php';
+include __DIR__ . '/../Config/config.php';
 
 use Framework\Classes\ModuleLoader\ModuleEngine;
 use Framework\Classes\Routing\Router;

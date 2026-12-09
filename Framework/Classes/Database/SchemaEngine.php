@@ -9,7 +9,7 @@ use Schema;
 
 class SchemaEngine
 {
-    protected string $path = PATH_ROOT . "app/db/.schemas.json";
+    protected string $path = PATH_ROOT . "App/Db/.schemas.json";
 
     public function RunUp(SchemaBuilder $schemaBuilder): void
     {
@@ -74,8 +74,8 @@ class SchemaEngine
 
     protected function getAllSchemas(): array
     {
-        $allGeneralSchemas = glob('./app/db/*.php');
-        $allModuleSchemas = glob("./modules/*/db/*.php");
+        $allGeneralSchemas = glob('./App/Db/*.php');
+        $allModuleSchemas = glob("./Modules/*/Db/*.php");
         $allSchemas = array_merge($allGeneralSchemas, $allModuleSchemas);
         usort($allSchemas, function ($a, $b) {
             return basename($a) <=> basename($b);

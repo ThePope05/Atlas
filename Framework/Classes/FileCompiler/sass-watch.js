@@ -3,9 +3,9 @@ const fs = require("fs");
 const path = require("path");
 
 const watch = !process.argv.includes("--build");
-const args = watch ? ["--watch", "public/scss:public/css"] : ["public/scss:public/css"];
+const args = watch ? ["--watch", "Public/Scss:Public/Css"] : ["Public/Scss:Public/Css"];
 
-const modulesDir = path.join(__dirname, "../../../modules");
+const modulesDir = path.join(__dirname, "../../../Modules");
 
 if (!fs.existsSync(modulesDir)) {
     fs.mkdirSync(modulesDir);
@@ -14,8 +14,8 @@ if (!fs.existsSync(modulesDir)) {
 fs.readdirSync(modulesDir, { withFileTypes: true })
     .filter((dir) => dir.isDirectory())
     .forEach((dir) => {
-        const scss = path.join("modules", dir.name, "scss");
-        const css = path.join("modules", dir.name, "css");
+        const scss = path.join("Modules", dir.name, "Scss");
+        const css = path.join("Modules", dir.name, "Css");
 
         if (fs.existsSync(scss)) {
             args.push(`${scss}:${css}`);
