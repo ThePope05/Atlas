@@ -2,12 +2,7 @@
 	"autoload": {
 		"psr-4": {
 			"Framework\\Constants\\": "Framework/Constants/",
-			"Framework\\Classes\\FileCompiler\\": "Framework/Classes/FileCompiler/",
-			"Framework\\Classes\\ModuleLoader\\": "Framework/Classes/ModuleLoader/",
-			"Framework\\Classes\\Routing\\": "Framework/Classes/Routing/",
-			"Framework\\Classes\\Mvc\\": "Framework/Classes/Mvc",
-			"Framework\\Classes\\": "Framework/Classes",
-			"Framework\\Classes\\Database\\": "Framework/Classes/Database",
+			"Framework\\Classes\\": "Framework/Classes/",
 			"Framework\\Utility\\": "Framework/Utility/",
 			"App\\Controllers\\": "App/Controllers/",
 			"App\\Models\\": "App/Models/",
