@@ -244,7 +244,17 @@ function handleTest(): void
     $test_engine = new TestEngine();
     $path_root = PATH_ROOT . "Tests/";
     $test_files = $test_engine->GetAllTests($path_root);
-    $failed_count = 0;
+    $run = ["passed" => 0, "failed" => 0, "finished" => false, "current" => null];
+
+    // Framework code can call exit() (404 page, middleware deny, redirect, dd), which ends the
+    // whole run with exit code 0. If the run did not reach the end, fail it with exit code 1.
+    register_shutdown_function(function () use (&$run) {
+        if ($run["finished"])
+            return;
+
+        writeTerminalLine('red', "\nTest run stopped early during {$run['current']} (exit() or fatal error)", ["bold"]);
+        exit(1);
+    });
 
     foreach ($test_files as $test_file) {
         $tests = include_once($test_file);
@@ -253,21 +263,37 @@ function handleTest(): void
         foreach ($tests as $test) {
             $file_name = str_replace($path_root, "", $test_file);
             $file_name = str_replace(".php", "", $file_name);
+            $run["current"] = "{$file_name}:{$internal_test_count}";
 
             writeTerminalLine('white', "Test {$file_name}:{$internal_test_count}:", []);
-            if ($test->Assert())
+
+            $error = null;
+            try {
+                $result = $test->Assert();
+            } catch (\Throwable $e) {
+                $result = false;
+                $error = get_class($e) . ": " . $e->getMessage();
+            }
+
+            if ($result === true) {
                 writeTerminalLine('green', "PASSED \n", ["bold"]);
-            else {
-                writeTerminalLine('red', "FAILED \n", ["bold"]);
-                $failed_count++;
+                $run["passed"]++;
+            } else {
+                writeTerminalLine('red', "FAILED " . ($error ? "($error)" : "") . "\n", ["bold"]);
+                $run["failed"]++;
             }
 
             $internal_test_count++;
         }
     }
 
+    $run["finished"] = true;
+
+    $color = $run["failed"] > 0 ? 'red' : 'green';
+    writeTerminalLine($color, "{$run['passed']} passed, {$run['failed']} failed", ["bold"]);
+
     // A non-zero exit code makes CI pipelines fail when a test fails
-    if ($failed_count > 0)
+    if ($run["failed"] > 0)
         exit(1);
 }
 
