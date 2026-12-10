@@ -246,16 +246,21 @@ function handleTest(): void
     $test_files = $test_engine->GetAllTests($path_root);
 
     foreach ($test_files as $test_file) {
-        $test = include_once($test_file);
+        $tests = include_once($test_file);
 
-        $file_name = str_replace($path_root, "", $test_file);
-        $file_name = str_replace(".php", "", $file_name);
+        $internal_test_count = 0;
+        foreach ($tests as $test) {
+            $file_name = str_replace($path_root, "", $test_file);
+            $file_name = str_replace(".php", "", $file_name);
 
-        writeTerminalLine('white', "Test {$file_name}:", []);
-        if ($test->Assert())
-            writeTerminalLine('green', "PASSED \n", ["bold"]);
-        else
-            writeTerminalLine('red', "FAILED \n", ["bold"]);
+            writeTerminalLine('white', "Test {$file_name}:{$internal_test_count}:", []);
+            if ($test->Assert())
+                writeTerminalLine('green', "PASSED \n", ["bold"]);
+            else
+                writeTerminalLine('red', "FAILED \n", ["bold"]);
+
+            $internal_test_count++;
+        }
     }
 }
 

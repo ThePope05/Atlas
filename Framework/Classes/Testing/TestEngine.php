@@ -18,6 +18,9 @@ class TestEngine
         $scan_result = array_diff(scandir($scan_path), array('..', '.'));
 
         foreach ($scan_result as $item) {
+            if (!str_ends_with($item, ".php"))
+                continue;
+
             if (!is_dir($scan_path . $item))
                 array_push($files_to_add, $scan_path . $item);
             else
