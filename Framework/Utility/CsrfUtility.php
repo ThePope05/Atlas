@@ -13,7 +13,7 @@ class CsrfUtility
         if ($token == null)
             return false;
 
-        $session_token = $_SESSION[APP_NAME . "_CSRF_TOKEN"] ?? null;
+        $session_token = $_SESSION[APP_NAME . "_CSRF_TOKEN"] ?? "";
 
         return hash_equals($session_token, $token);
     }

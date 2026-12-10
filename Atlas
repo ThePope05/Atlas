@@ -7,6 +7,7 @@ use Framework\Classes\Database\SchemaBuilder;
 use Framework\Classes\Database\SchemaEngine;
 use Framework\Classes\ModuleLoader\ModuleEngine;
 use Framework\Classes\Routing\Router;
+use Framework\Classes\Testing\TestEngine;
 use Framework\Utility\DirectoryUtility;
 
 define("TS_Reset", "\033[0m");
@@ -44,6 +45,7 @@ match (true) {
     $command === 'DEV'                       => handleDev(),
     $command === 'ROUTES:LIST'               => handleRoutesList(),
     $command === 'HELP'                      => handleHelp(),
+    $command === 'TEST'                      => handleTest(),
     default                                  => (function () {
         writeTerminalLine('yellow', "Command not found\n");
         handleHelp();
@@ -237,6 +239,39 @@ function handleCreate(array $argv): void
     exitScript();
 }
 
+function handleTest(): void
+{
+    $test_engine = new TestEngine();
+    $path_root = PATH_ROOT . "Tests/";
+    $test_files = $test_engine->GetAllTests($path_root);
+    $failed_count = 0;
+
+    foreach ($test_files as $test_file) {
+        $tests = include_once($test_file);
+
+        $internal_test_count = 0;
+        foreach ($tests as $test) {
+            $file_name = str_replace($path_root, "", $test_file);
+            $file_name = str_replace(".php", "", $file_name);
+
+            writeTerminalLine('white', "Test {$file_name}:{$internal_test_count}:", []);
+            if ($test->Assert())
+                writeTerminalLine('green', "PASSED \n", ["bold"]);
+            else {
+                writeTerminalLine('red', "FAILED \n", ["bold"]);
+                $failed_count++;
+            }
+
+            $internal_test_count++;
+        }
+    }
+
+    if ($failed_count > 0)
+        writeTerminalLine('red', "{$failed_count} tests failed", ["bold", "underline"]);
+    else
+        writeTerminalLine('green', "0 tests failed", ["bold", "underline"]);
+}
+
 function handleCacheClear(): void
 {
     foreach (glob('./Public/Cache/Compiled/*') as $file) {
@@ -398,8 +433,6 @@ function handleHelp(): void
 
 function writeTerminalLine(string $color, string $text, string|array $styles = 'bold'): void
 {
-    echo "\n";
-
     foreach ((array) $styles as $style) {
         echo TERMINAL_STYLES[$style];
     }

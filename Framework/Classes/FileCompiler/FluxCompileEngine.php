@@ -19,6 +19,9 @@ class FluxCompileEngine extends CompileEngine
             $this->compile($source_file_path, $compiled_file_path);
 
         try {
+            if (!is_file($source_file_path))
+                throw new Exception("View doesn't exist");
+
             $this->render($compiled_file_path, $data);
         } catch (\Throwable $e) {
             throw new Exception("Error rendering view [$source_filename]", 0, $e);

@@ -45,6 +45,7 @@ class CompileEngine
 
     protected function shouldFileCompile(string $compiled_file_path, string $source_file_path): bool
     {
-        return !file_exists($compiled_file_path) || filemtime($source_file_path) > filemtime($compiled_file_path);
+        return !file_exists($compiled_file_path) && file_exists($source_file_path) ||
+            filemtime($source_file_path) > filemtime($compiled_file_path);
     }
 }
