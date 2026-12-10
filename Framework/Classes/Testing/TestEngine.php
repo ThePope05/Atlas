@@ -18,13 +18,10 @@ class TestEngine
         $scan_result = array_diff(scandir($scan_path), array('..', '.'));
 
         foreach ($scan_result as $item) {
-            if (!str_ends_with($item, ".php"))
-                continue;
-
-            if (!is_dir($scan_path . $item))
-                array_push($files_to_add, $scan_path . $item);
-            else
+            if (is_dir($scan_path . $item))
                 $files_result = array_merge($files_result, $this->scanFolder($scan_path . $item . "/"));
+            else if (str_ends_with($item, ".php"))
+                array_push($files_to_add, $scan_path . $item);
         }
 
         $files_result = array_merge($files_result, $files_to_add);

@@ -244,6 +244,7 @@ function handleTest(): void
     $test_engine = new TestEngine();
     $path_root = PATH_ROOT . "Tests/";
     $test_files = $test_engine->GetAllTests($path_root);
+    $failed_count = 0;
 
     foreach ($test_files as $test_file) {
         $tests = include_once($test_file);
@@ -256,12 +257,18 @@ function handleTest(): void
             writeTerminalLine('white', "Test {$file_name}:{$internal_test_count}:", []);
             if ($test->Assert())
                 writeTerminalLine('green', "PASSED \n", ["bold"]);
-            else
+            else {
                 writeTerminalLine('red', "FAILED \n", ["bold"]);
+                $failed_count++;
+            }
 
             $internal_test_count++;
         }
     }
+
+    // A non-zero exit code makes CI pipelines fail when a test fails
+    if ($failed_count > 0)
+        exit(1);
 }
 
 function handleCacheClear(): void
