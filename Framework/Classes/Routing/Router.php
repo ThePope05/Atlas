@@ -61,7 +61,7 @@ class Router
                 return;
 
             if ($action == RouteActions::Post) {
-                $token = $_POST["csrf_token"];
+                $token = $_POST["csrf_token"] ?? "";
                 $csrf = new CsrfUtility();
                 $valid = $csrf->CheckTokenIsValidCsrf($token);
 
