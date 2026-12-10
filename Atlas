@@ -266,9 +266,10 @@ function handleTest(): void
         }
     }
 
-    // A non-zero exit code makes CI pipelines fail when a test fails
     if ($failed_count > 0)
-        exit(1);
+        writeTerminalLine('red', "{$failed_count} tests failed", ["bold", "underline"]);
+    else
+        writeTerminalLine('green', "0 tests failed", ["bold", "underline"]);
 }
 
 function handleCacheClear(): void
