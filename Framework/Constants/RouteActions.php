@@ -1,10 +1,9 @@
 <?php
 
-namespace Framework\Constants {
+namespace Framework\Constants;
 
-    enum RouteActions
-    {
-        case Get;
-        case Post;
-    }
+enum RouteActions
+{
+    case Get;
+    case Post;
 }
