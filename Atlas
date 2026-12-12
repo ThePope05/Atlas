@@ -453,15 +453,10 @@ function exitScript(): void
 
 function getNewSchemaName(string $schemaName): string
 {
-    $allDbFiles = array_merge(
-        glob('./App/Db/*.php'),
-        glob('./Modules/*/Db/*.php')
-    );
+    $date = new DateTime();
+    $datetime = $date->format('YmdHisu');
 
-    $fileCount  = count($allDbFiles) + 1;
-    $fileNumber = ($fileCount < 10) ? '0' . $fileCount : (string) $fileCount;
-
-    return $fileNumber . "_create_table_" . $schemaName . ".php";
+    return $datetime . "_create_table_" . $schemaName . ".php";
 }
 
 function findArgFollowsRegex(string $regex, array $argv): ?string
