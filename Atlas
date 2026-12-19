@@ -246,6 +246,8 @@ function handleTest(): void
     $test_files = $test_engine->GetAllTests($path_root);
     $failed_count = 0;
 
+    ob_start();
+
     foreach ($test_files as $test_file) {
         $tests = include_once($test_file);
 
@@ -270,6 +272,11 @@ function handleTest(): void
         writeTerminalLine('red', "{$failed_count} tests failed", ["bold", "underline"]);
     else
         writeTerminalLine('green', "0 tests failed", ["bold", "underline"]);
+
+    ob_end_flush();
+
+    // Non-zero exit code so CI (and scripts) can detect failing tests
+    exit($failed_count > 0 ? 1 : 0);
 }
 
 function handleCacheClear(): void
